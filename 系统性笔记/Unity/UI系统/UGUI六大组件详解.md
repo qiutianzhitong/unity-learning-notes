@@ -109,6 +109,8 @@ tmpText.text = $"HP: <color=red>{currentHp}</color> / {maxHp}";
 
 ## 六、RawImage
 
+![Image 组件](attachments/ugui-image-component.jpeg)
+
 和 Image 的区别：
 
 | | Image | RawImage |
@@ -160,6 +162,17 @@ toggle.group.allowSwitchOff = true;
 slider.onValueChanged.AddListener(value => {
     hpBar.fillAmount = value;  // 0~1
 });
+```
+
+### InputField
+
+![InputField组件](attachments/ugui-inputfield.jpeg)
+
+```csharp
+InputField inputField = GetComponent<InputField>();
+string text = inputField.text;
+inputField.onValueChanged.AddListener(value => { });
+inputField.onEndEdit.AddListener(value => { });
 ```
 
 ### ScrollView = ScrollRect + Scrollbar
