@@ -1,0 +1,10 @@
+# Obsidian workspace (personal state, changes every session)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# Obsidian plugins (re-downloadable)
+.obsidian/plugins/
+
+# System
+.DS_Store
+Thumbs.db

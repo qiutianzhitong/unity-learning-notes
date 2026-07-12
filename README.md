@@ -1,0 +1,21 @@
+# unity-learning-notes
+
+Unity + C# 系统性学习笔记，Obsidian 知识库。
+
+## 结构
+
+```
+├── 系统性笔记/
+│   ├── CSharp/        # C# 基础 + 进阶
+│   └── Unity/         # Unity 核心、物理、UI、渲染、工具
+├── 项目笔记/           # 项目踩坑记录
+├── 未整理内容/         # 碎片知识，待分类
+└── .obsidian/         # Obsidian 配置
+```
+
+## 主题覆盖
+
+- C#：值类型/引用类型、委托/事件、泛型、LINQ、async/await、GC、反射
+- Unity：生命周期、协程、Input System、物理/碰撞/射线、UGUI、光照/阴影、音频、Animator
+- 工具：Singleton、DoTween、Tilemap、对象池、场景切换、ScriptableObject、JSON 序列化
+- Camera：多相机叠层、Render Texture、Occlusion Culling
