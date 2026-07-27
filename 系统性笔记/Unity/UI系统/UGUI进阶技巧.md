@@ -158,7 +158,7 @@ CardPanel (挂 Mask + Image)
 
 **V7 及之后已改为 Sprite Atlas**，入口：
 
-![Sprite Atlas设置](attachments/ugui-sprite-atlas.png)
+![[attachments/ugui-sprite-atlas.png]]
 
 > Edit → Project Settings → **Sprite Atlas**（旧版路径为 Editor 下的 Sprite Packer）
 

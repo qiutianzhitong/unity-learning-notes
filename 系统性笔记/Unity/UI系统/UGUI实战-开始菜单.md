@@ -81,4 +81,4 @@ public class StartMenuController : MonoBehaviour
 
 - [[UGUI基础]] — Canvas、RectTransform、TextMeshPro、Button 详解
 - [[生命周期]] — Start() 方法的使用时机
-- [[Singleton 单例模式与 Git]] — GameManager 跨场景
+- [[Singleton单例模式与Git]] — GameManager 跨场景

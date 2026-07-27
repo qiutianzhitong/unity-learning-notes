@@ -2,6 +2,8 @@
 
 Unity + C# 系统性学习笔记，Obsidian 知识库。
 
+> 当前 Unity 截图与版本敏感结论以 **Unity 2022.3.62f3c1 LTS + Built-in Render Pipeline** 为基线，先读 [[版本与证据边界]]。
+
 ## 结构
 
 ```
@@ -19,3 +21,9 @@ Unity + C# 系统性学习笔记，Obsidian 知识库。
 - Unity：生命周期、协程、Input System、物理/碰撞/射线、UGUI、光照/阴影、音频、Animator
 - 工具：Singleton、DoTween、Tilemap、对象池、场景切换、ScriptableObject、JSON 序列化
 - Camera：多相机叠层、Render Texture、Occlusion Culling
+
+## 笔记约定
+
+- 概念关系优先用 Mermaid 图，具体 Inspector 操作使用本地截图。
+- 2D / 3D 物理、Built-in / URP / HDRP、Unity 内置 API / Package API 分开记录。
+- “编译通过”“Inspector 已配置”“Play Mode 已验证”是三种不同证据，不互相替代。

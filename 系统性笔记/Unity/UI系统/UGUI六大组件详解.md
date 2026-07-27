@@ -32,7 +32,7 @@ Match:                 0.5  ← 宽高各占一半权重
 
 ### Anchor Presets（锚点预设面板）
 
-![锚点预设面板](attachments/ugui-anchor-preset.png)
+![[attachments/ugui-anchor-preset.png]]
 
 点击 RectTransform 左上角的方框图标（或者 Inspector 里 Anchor 旁的方框），弹出预设面板。
 
@@ -109,7 +109,7 @@ tmpText.text = $"HP: <color=red>{currentHp}</color> / {maxHp}";
 
 ## 六、RawImage
 
-![Image 组件](attachments/ugui-image-component.jpeg)
+![[attachments/ugui-image-component.jpeg]]
 
 和 Image 的区别：
 
@@ -166,7 +166,7 @@ slider.onValueChanged.AddListener(value => {
 
 ### InputField
 
-![InputField组件](attachments/ugui-inputfield.jpeg)
+![[attachments/ugui-inputfield.jpeg]]
 
 ```csharp
 InputField inputField = GetComponent<InputField>();

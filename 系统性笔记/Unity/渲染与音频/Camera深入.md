@@ -2,6 +2,10 @@
 
 > 不止是"画面从哪看"——Clear Flags、Culling Mask、Depth、多相机叠层、Render Texture
 
+> 【版本边界】下图和本文 `Clear Flags + Depth` 方案以 **Unity 2022.3 + Built-in Render Pipeline** 为基线。URP 应优先使用 Base / Overlay Camera Stack，字段名称也不同。
+
+![[assets/unity-2022-camera-inspector.png]]
+
 ## 一、Camera 核心属性速查
 
 | 属性 | 含义 | 常用值 |
@@ -16,6 +20,16 @@
 | Depth | 渲染优先级（多个相机时） | 越大越后渲染（盖在上面） |
 | Target Texture | 渲染到 Texture 而非屏幕 | Render Texture 资源 |
 | Viewport Rect | 占屏幕的比例和位置 | x,y,w,h 归一化 0~1 |
+
+### Built-in 与 URP 不要混用教程
+
+| 目标 | Built-in | URP |
+|---|---|---|
+| 清屏方式 | `Clear Flags` | Base Camera 的 Background Type、Overlay 的 Clear Depth |
+| 多相机叠加 | `Depth` 决定先后，后画相机可用 Depth Only | Base Camera 的 Stack 中加入 Overlay Camera |
+| 过滤对象 | `Culling Mask` | 两者都有 `Culling Mask`，但配置位置不同 |
+
+判断项目管线：Camera Inspector 出现 `Rendering Path`、`Clear Flags`、`Depth`，通常是 Built-in；出现 `Render Type: Base/Overlay` 和 Stack，则是 URP。
 
 ## 二、Clear Flags —— 没东西的区域画什么
 
@@ -39,7 +53,7 @@
 武器相机：Clear Flags = Depth Only, Depth = 0, Culling Mask = Weapon
 ```
 
-武器相机不清屏，直接画到主相机已渲染的画面上。武器永远不会穿墙。
+武器相机不清屏，直接画到主相机已渲染的画面上，因此武器模型**视觉上**不会被墙面遮挡。它不等于 gameplay 碰撞已解决：枪口射线、角色与墙的距离、武器动画仍要单独处理。
 
 ## 三、Culling Mask —— 选择性渲染
 
@@ -133,21 +147,31 @@ public RenderTexture renderTexture;
 public Camera miniMapCamera;
 public RawImage miniMapDisplay;
 
-void Start()
+void Awake()
 {
     renderTexture = new RenderTexture(256, 256, 16);
     miniMapCamera.targetTexture = renderTexture;
     miniMapDisplay.texture = renderTexture;
 }
+
+void OnDestroy()
+{
+    miniMapCamera.targetTexture = null;
+    miniMapDisplay.texture = null;
+    renderTexture.Release();
+    Destroy(renderTexture);
+}
 ```
+
+如果尺寸固定，优先在 Project 中创建 Render Texture 资产并通过 Inspector 引用，生命周期更直观；只有分辨率需要动态变化时再考虑运行时创建。
 
 ## 八、Occlusion Culling（遮挡剔除）
 
 相机看不到的物体不渲染：
 
-- 被墙挡住的敌人 → 不画
-- 在相机背后的物体 → 不画
-- 太远的物体（超过 Far Clip Plane） → 不画
+- 被墙挡住且满足遮挡烘焙条件的静态物体 → Occlusion Culling 可剔除
+- 在相机视锥体外的物体 → Frustum Culling 处理
+- 超过 Far Clip Plane 的物体 → 裁剪平面处理
 
 开启步骤：
 1. Window → Rendering → Occlusion Culling
@@ -198,10 +222,11 @@ UI Canvas RawImage 显示 RenderTexture
 | Culling Mask 干什么 | 相机只渲染指定 Layer，性能优化 + 特殊效果 |
 | 武器不穿墙怎么实现 | 两个相机，武器相机 Depth Only 叠在场景上 |
 | Render Texture 用途 | 小地图、监控画面、角色预览 |
-| Occlusion Culling 是什么 | 被挡住的物体不渲染，减少 Draw Call |
+| Occlusion Culling 是什么 | 用预计算遮挡数据剔除被遮挡对象；收益要用 Profiler / Frame Debugger 验证 |
 | Depth 属性 | 多相机渲染顺序，越大越后画 |
 
 ## 相关笔记
 
 - [[光照与阴影]] — 阴影和相机视锥体的关系
 - [[UGUI基础]] — Canvas Render Mode 和相机配合
+- [[版本与证据边界]] — Built-in / URP / HDRP 的知识适用范围

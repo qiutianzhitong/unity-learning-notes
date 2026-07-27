@@ -108,7 +108,7 @@ btn.onClick.AddListener(() => Debug.Log(score));
 
 ## 相关笔记
 
-- [[struct vs class]] — 减少 class 实例化 = 减少 GC 压力
+- [[struct-vs-class]] — 减少 class 实例化 = 减少 GC 压力
 - [[生命周期]] — GetComponent 在 Awake 缓存
 - [[协程]] — WaitForSeconds 缓存、对象池
 - [[LINQ]] — LINQ 不进 Update 热路径
