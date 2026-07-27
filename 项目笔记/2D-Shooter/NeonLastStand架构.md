@@ -1,219 +1,153 @@
-# Neon Last Stand — 2D Shooter 项目笔记
-
-## 项目概述
-
-**Neon Last Stand** 是一个俯视角 2D 射击游戏（Week 3 作业），包含完整的波次系统、武器系统、Boss 战和升级选择机制。
-
-### 技术栈
-
-- Unity 引擎（URP 管线）
-- 输入系统：`Input System`（`InputAction` + `InputActionReference`）
-- 架构模式：组件化 + 状态机 + 对象池 + 事件驱动
-- 两个代码版本并存：Legacy 原型 + 重构框架
-
 ---
-
-## 双代码路径（Dual Code Path）
-
-项目中有两套实现，通过[[系统性笔记/CSharp/基础/预处理指令与宏|宏]] `NEON_LEGACY_PROTOTYPE` 隔离：
-
-| 路径 | 入口 | 特点 |
-|------|------|------|
-| **Legacy 原型** | `NeonLastStandVerticalSlice.cs`（根目录） | 单体式 ~100 行，所有逻辑挤在一个类里，UI 纯代码创建 |
-| **重构框架** | `Framework/` + `Core/` + `Managers/` | 命名空间化、单一职责、组件分离、含 Editor 工具 |
-
-- Legacy 原型位于 `Assets/Scripts/` 根目录，条件编译 `#if NEON_LEGACY_PROTOTYPE`
-- 重构框架位于 `Assets/Scripts/Framework/`，以 `Neon.Framework.*` 命名空间组织
-
-> **概念参考**：`#if` / `#define` 等预处理指令 → [[系统性笔记/CSharp/基础/预处理指令与宏|预处理指令与宏]]
-
+project: Neon Last Stand
+type: project-index
+module: overview
+source_checked: 2026-07-27
+tags:
+  - Unity
+  - project/NeonLastStand
+  - 2D-Shooter
 ---
+# Neon Last Stand — 架构总览与阅读路径
+
+> 一款 Unity 2022.3.62f3c1 制作的 2D 俯视角波次射击作品集项目。本文是模块化笔记入口；项目源码位于 D:\unity-ai-career\week3-2d-shooter。
+
+## 先看结论
+
+- **[当前已接入]** 正式运行主线为 Bootstrap → MainMenu → Loading → Arena01，不再以单脚本灰盒作为作品集入口。
+- **[当前已接入]** 新 Input System、双武器、四类普通敌人、五波、AEGIS 多阶段 Boss、三选一强化、UGUI/TMP、本地化、对象池、V2 存档、AudioMixer、URP 2D、Cinemachine、Timeline 和编辑器工具均存在实际资产与接线。
+- **[有日期的历史证据]** 2026-07-22 报告：编辑器完整胜利链；EditMode 14/14、PlayMode 3/3；内容校验 17 项 0 errors/0 warnings；Windows x64 构建与启动冒烟成功。
+- **[待验证]** 本轮 Unity MCP 离线，因此没有重新实时进入 Play Mode。独立 EXE 的完整胜利/失败、三种分辨率、键鼠/手柄和 10 分钟压力仍未形成最终证据。
+- **[Legacy]** NeonLastStandVerticalSlice 及旧 Core/UI 仍保留作历史基线，由 NEON_LEGACY_PROTOTYPE 隔离，不是当前主线。
+
+## 项目玩法闭环
+
+玩家在封闭霓虹竞技场中移动、瞄准、射击与换弹，清空每波敌人后从三项强化中选择一项。前四波组合 Chaser、Ranged、Charger、Elite，第五波对战 AEGIS；胜利播放“黎明协议”尾声并解锁回放，失败或胜利都进入统一结算。
+
+操作意图：WASD/左摇杆移动，鼠标/右摇杆瞄准，左键/手柄开火，R 换弹，1/2 切枪，Esc 暂停，演出中使用 Skip。
+
+~~~mermaid
+flowchart TD
+  Boot["Bootstrap\n常驻服务"] --> Menu["MainMenu\n开始/教程/设置/回放"]
+  Menu --> Loading["Loading\n真实异步进度"]
+  Loading --> Arena["Arena01"]
+  Arena --> Wave["普通波战斗"]
+  Wave --> Upgrade["三选一强化"]
+  Upgrade --> Wave
+  Wave --> Boss["AEGIS Boss"]
+  Boss --> Ending["Timeline 尾声"]
+  Ending --> Result["RunResult / 存档 / 结算"]
+  Result --> Loading
+  Arena --> Defeat["Defeat / 结算"]
+~~~
+
+## 推荐阅读路径
+
+### 第一次理解项目
+
+1. [[01-从Legacy原型到正式Framework]]：先分清历史原型、通用脚手架和正式 Portfolio 主线。
+2. [[02-Bootstrap与场景加载]]：理解程序如何启动并进入 Arena。
+3. [[07-GameFlow、RunSession与结算]]：看完整一局如何被编排。
+4. [[13-测试、构建、Profiler与证据边界]]：知道哪些结论有证据、哪些仍待验证。
+
+### 学习核心玩法
+
+- [[03-InputSystem与玩家控制]]
+- [[04-战斗、武器与伤害链路]]
+- [[05-敌人AI、FSM与AEGIS Boss]]
+- [[06-波次、对象池与强化系统]]
+- [[08-ScriptableObject数据驱动]]
+
+### 学习表现与工程化
+
+- [[09-UGUI、TMP、本地化与DOTween]]
+- [[10-存档、音频与跨场景服务]]
+- [[11-渲染、Tilemap、Cinemachine与Timeline]]
+- [[12-编辑器工具与程序集边界]]
 
 ## 架构分层
 
-```
-┌──────────────────────────────────────────┐
-│              Bootstrap                   │
-│  ProjectBootstrapper → SceneLoading      │
-├──────────────────────────────────────────┤
-│              Game Flow                   │
-│  ArenaRunController (State Machine)      │
-├──────┬───────┬───────┬───────┬───────────┤
-│Combat│Player │Enemies│Waves  │  Session  │
-│Health│Motor  │Brain  │Ctrl   │  RunSession│
-│Weapon│Ctrl   │Boss   │Spawner│  RunResult │
-├──────┴───────┴───────┴───────┴───────────┤
-│          Infrastructure                  │
-│  PoolService  AudioService  SceneService  │
-│  ObjectPool   InputReader   StateMachine  │
-├──────────────────────────────────────────┤
-│              Presentation                │
-│  ArenaHud UI  EndingSequence  MainMenu   │
-└──────────────────────────────────────────┘
-```
+~~~mermaid
+flowchart TB
+  P["Presentation\nUGUI/TMP、Localization、DOTween、Cinemachine、Timeline"]
+  G["Gameplay\nPlayer、Combat、Enemy/Boss、Wave、Upgrade、GameFlow"]
+  C["Core / Runtime Rules\nWeaponRuntime、RunSession、StateMachine、Pool lifecycle"]
+  I["Infrastructure\nSceneLoading、Save、Audio、Editor Tools"]
+  D["Data\nScriptableObject + JSON Save"]
+  P -->|用户意图/Presenter| G
+  G --> C
+  G --> I
+  D --> G
+  I --> D
+~~~
 
----
+核心依赖原则：表现观察玩法；玩法使用运行时规则和服务；SO 提供静态配置，JSON 保存玩家数据；Core 不应反向依赖具体 UI。MonoBehaviour 负责 Unity 生命周期与场景引用，纯规则尽量放普通 C# 类。
 
-## 关键系统
+## 技术栈状态矩阵
 
-### 1. 启动流（Bootstrap）
-- **`ProjectBootstrapper`** (`-1000` 执行顺序)
-- 开发模式通过 [[系统性笔记/Unity/核心系统/生命周期#补充：RuntimeInitializeOnLoadMethod（场景加载前的静态初始化）|RuntimeInitializeOnLoadMethod]] 自动创建
-- 创建 `SceneLoadingService` + `AudioService` + `PoolService`
-- 从 Bootstrap 场景自动跳转到 MainMenu
+| 技术点 | 当前状态 | 主入口 |
+|---|---|---|
+| 四场景与异步加载 | [当前已接入] | ProjectBootstrapper、SceneLoadingService |
+| Input System 三类 Map | [当前已接入] | PlayerInputReader |
+| Rigidbody2D 玩家与双武器 | [当前已接入] | PortfolioPlayerController、WeaponRuntime |
+| 伤害/阵营/投射物 | [当前已接入] | HealthComponent、DamageInfo、PortfolioProjectile |
+| 普通敌人与 Boss 状态 | [当前已接入] | PortfolioEnemyActor、AegisBossController |
+| 五波与强化 | [当前已接入] | PortfolioWaveSequence、WeightedUpgradeSelector |
+| 对象池 | [当前已接入] | PoolService、IPoolable |
+| 单局状态与结算 | [当前已接入] | ArenaRunController、RunSession、RunResult |
+| UGUI/TMP/Localization | [当前已接入] | ArenaHudPresenter、MainMenuController、LocalizedTmpText |
+| DOTween | [当前已接入] | NeonTweenFeedback |
+| V2 JSON 存档 | [当前已接入] | NeonSaveService |
+| AudioMixer 与音源池 | [当前已接入，需听感验收] | AudioService |
+| URP 2D/Tilemap/Cinemachine/Timeline | [当前已接入，需视觉复核] | Arena01、EndingSequenceController |
+| EditMode/PlayMode | [有日期的历史证据] | 14/14、3/3（2026-07-22） |
+| Windows Player | [有启动冒烟证据] | Build/Windows（2026-07-22/23） |
+| 10 分钟压力与最终 Profiler | [待验证] | 尚无最终数据 |
 
-### 2. 游戏流程（ArenaRunController）
+## 类型与资产覆盖矩阵
 
-核心状态机 `GameFlowState`：
-```
-Preparing → WaveActive → UpgradeSelecting → WaveActive → ... → BossIntro → BossFight → VictorySequence → Result
-                                                                                             → Defeat
-                              ↑ Paused（任何时刻按 ESC）
-```
+| 范围 | 主讲笔记 |
+|---|---|
+| Legacy、Framework、Portfolio 的关系 | [[01-从Legacy原型到正式Framework]] |
+| ProjectBootstrapper、SceneLoadingService、LoadingScreenPresenter | [[02-Bootstrap与场景加载]] |
+| PlayerInputReader、PlayerMotor、PortfolioPlayerController | [[03-InputSystem与玩家控制]] |
+| WeaponRuntime、WeaponController、HealthComponent、Projectile | [[04-战斗、武器与伤害链路]] |
+| RuntimeStateMachine、PortfolioEnemyActor、AEGIS | [[05-敌人AI、FSM与AEGIS Boss]] |
+| PortfolioWaveSequence、WaveController、PoolService、Upgrade | [[06-波次、对象池与强化系统]] |
+| ArenaRunController、RunSession、RunResult | [[07-GameFlow、RunSession与结算]] |
+| Player/Weapon/Projectile/Enemy/Boss/Wave/Upgrade/Audio 定义 | [[08-ScriptableObject数据驱动]] |
+| HUD、页面栈、TMP、String Table、Tween | [[09-UGUI、TMP、本地化与DOTween]] |
+| NeonSaveService、AudioService、常驻服务 | [[10-存档、音频与跨场景服务]] |
+| URP、光照、Bloom、Tilemap、镜头、Timeline、Shader | [[11-渲染、Tilemap、Cinemachine与Timeline]] |
+| Builder、Validator、Gizmo、asmdef | [[12-编辑器工具与程序集边界]] |
+| Tests、Build、Profiler、发布边界 | [[13-测试、构建、Profiler与证据边界]] |
 
-- 管理波次、升级、Boss 战、得分结算
-- 使用 `RunSession` 记录运行期纯数据（无场景依赖）
-- 通过 `PoolService` 缓存敌人生成
+## 状态标签怎么读
 
-### 3. 对象池（PoolService）
+- **[当前已接入]**：2026-07-27 当前源码、场景或配置资产显示正式链路正在引用。
+- **[有日期的历史证据]**：有报告、测试或运行记录，但本轮没有重新实时复核。
+- **[Legacy]**：旧原型或兼容路径，保留作历史对照，不代表正式主线。
+- **[待验证]**：代码/资产可能存在，但缺本轮或发布级运行证据。
 
-- 通用 Prefab-keyed 池，支持 `Register`（带预生成）、`Rent`、`Return`、`ReturnAll`
-- 支持 `IPoolable` 接口（OnPoolCreate / OnSpawn / OnDespawn）
-- 历史最高活跃数 + Miss 统计
-- Legacy 原型使用 `NeonProjectilePool`（简版）
+“类存在”“编译通过”“旧截图”都不能单独证明当前视觉和交互已经验收。
 
-### 4. 输入系统（PlayerInputReader）
+## 事实来源与时间线
 
-- 基于 `InputActionReference` 的事件驱动输入适配器
-- 三个模式：Gameplay / UI / Cinematic，可分别开关
-- 支持鼠标和手柄双模式瞄准
-- 发射事件：FireHeld、ReloadPressed、WeaponSlotPressed、PausePressed
+1. 当前源码、场景 YAML、SO/Prefab、Build Settings 和 Git 状态（检查于 2026-07-27）。
+2. PORTFOLIO_IMPLEMENTATION_REPORT：2026-07-22 正式链路、测试、内容校验和构建证据。
+3. PROJECT_BLUEPRINT / IMPLEMENTATION_PLAN_V2：目标、设计理由和验收门槛。
+4. FINAL_AUDIT / FRAMEWORK_HANDOFF / FRAMEWORK_VALIDATION：2026-07-20 的阶段事实与迁移过程。
+5. 根 README 仍描述旧灰盒阶段，用于理解历史，不能覆盖较新的源码和报告。
 
-### 5. 战斗系统
+当前 shooter 工作树包含用户未提交的场景、Player.asset、字体、Builder、EndingSequence 等修改；这些修改未被本笔记任务改动，也不被表述为已发布版本。
 
-- **HealthComponent**：血量 + 无敌帧（invulnerabilityAfterHit），事件驱动（Changed / Damaged / Died）
-- **IDamageable** 接口
-- **WeaponController**/**WeaponRuntime**：武器运行时 + 射速 / 装弹 / 散射
-- **PortfolioProjectile**：带穿透的弹道
-- **CombatTeam**：阵营区分（Player / Enemy），防止友伤
+## 与系统性知识笔记互链
 
-### 6. 敌人 AI（EnemyBrain）
+- [[系统性笔记/Unity/核心系统/输入系统|输入系统基础]]
+- [[系统性笔记/Unity/核心系统/对象池|对象池基础]]
+- [[系统性笔记/Unity/核心系统/场景切换|场景切换基础]]
+- [[系统性笔记/Unity/开发工具体系/ScriptableObject基础|ScriptableObject 基础]]
+- [[系统性笔记/Unity/UI系统/UGUI基础|UGUI 基础]]
+- [[系统性笔记/Unity/物理系统/刚体与碰撞体|Rigidbody2D 与 Collider 基础]]
 
-基于 `RuntimeStateMachine<EnemyBrain>` 的状态机：
-```
-SpawnState → ChaseState ↔ AttackState
-                ↓
-            DeadState
-```
-- 每个状态独立类，包含 Enter/Tick/FixedTick/Exit
-- 碰撞攻击 + 范围检测
-
-### 7. Boss（AegisBossController）
-
-多阶段 Boss（Phase1 → Phase2 → Enrage），可召唤小怪
-- 通过事件通知 ArenaRunController 状态变化
-- 击败后播放 EndingSequence
-
-### 8. 升级系统
-
-- `UpgradeDefinition` ScriptableObject 定义属性乘区
-- `WeightedUpgradeSelector` 按权重选 3 个
-- `RunSession.SelectUpgrade()` 累乘叠加
-- 奖励项目：伤害、射速、移速、血量、穿透、换弹速度
-
-### 9. 波次系统
-
-- `WaveController` + `WaveSequenceConfig` ScriptableObject
-- 可配置每波敌人种类、数量、间隔
-- 支持升级点暂停等待
-
-### 10. UI 系统
-
-- `ArenaHudPresenter`：HUD 绑定
-- `UiPageStack`：页面栈管理
-- `EndingSequenceController`：结局播放
-- `MainMenuController`：主菜单
-- `NeonTweenFeedback`：UI 动画反馈
-
----
-
-## Scripts 目录结构
-
-```
-Assets/Scripts/
-├── Core/                          # 核心基础设施
-│   ├── NeonArchitectureSystems.cs # NeonEvents, NeonStateMachine, NeonSceneLoader
-│   ├── NeonObjectPool.cs          # 简版对象池
-│   ├── NeonDamagePopup.cs         # 伤害数字弹窗
-│   ├── NeonImpactFeedback.cs      # 命中反馈
-│   ├── NeonLocalization.cs        # 多语言
-│   ├── NeonPoolable.cs            # 池化接口
-│   ├── NeonProjectilePool.cs      # 弹丸池
-│   ├── NeonSaveService.cs         # 存档
-│   └── NeonPoolDebugHotkey.cs     # 池调试
-│
-├── Data/
-│   └── NeonCombatConfigs.cs       # 战斗配置
-│
-├── Managers/
-│   └── GameManager.cs             # 简易单例 GameManager
-│
-├── Framework/                     # 重构框架主目录
-│   ├── Bootstrap/                 # ProjectBootstrapper
-│   ├── Player/                    # PortfolioPlayerController, PlayerMotor
-│   ├── Combat/                    # HealthComponent, WeaponController, WeaponRuntime, etc.
-│   ├── Enemies/                   # EnemyBrain (状态机), PortfolioEnemyActor, AegisBossController
-│   ├── Waves/                     # WaveController, EnemyPoolSpawner, WaveSequenceConfig
-│   ├── GameFlow/                  # ArenaRunController (核心运行循环)
-│   ├── StateMachine/              # RuntimeStateMachine<TContext> 泛型状态机
-│   ├── Input/                     # PlayerInputReader (InputSystem 适配器)
-│   ├── Audio/                     # AudioService
-│   ├── Pooling/                   # PoolService (通用池)
-│   ├── Session/                   # RunSession, RunResult (纯数据)
-│   ├── Upgrade/                   # UpgradeDefinition, WeightedUpgradeSelector
-│   ├── Data/                      # ScriptableObject 定义 (EnemyDef, PlayerDef, WeaponDef, etc.)
-│   ├── Presentation/              # ArenaHudPresenter, MainMenu, EndingSequence, etc.
-│   └── Scenes/                    # SceneLoadingService, LaunchContext
-│
-├── UI/                            # UI 组件
-│   ├── NeonResultOverlay.cs       # 结算界面
-│   ├── NeonSettingsOverlay.cs     # 设置界面
-│   └── NeonTweenFeedback.cs       # Tween 反馈
-│
-├── Editor/                        # 编辑器工具
-│   ├── NeonPortfolioProjectBuilder.cs   # 构建工具
-│   ├── NeonPortfolioContentValidator.cs # 校验工具
-│   ├── TileGenerator.cs          # 瓦片生成器
-│   └── TilemapFiller.cs          # Tilemap 填充器
-│
-├── NeonLastStandVerticalSlice.cs  # Legacy 原型（单文件）
-└── PlayerController.cs            # 简易玩家控制（旧版）
-```
-
----
-
-## 存读档
-
-- `NeonSaveService`：基于 `JsonUtility` 的持久化
-- 保存内容：highScore、totalKills、bossDefeats、endingUnlocked、bestTime
-- `RunResult` + `PersistedRunResult` 序列化
-
----
-
-## 开发工具
-
-- `#if UNITY_EDITOR || DEVELOPMENT_BUILD` 内嵌调试面板
-- Editor 目录下：`NeonPortfolioProjectBuilder`、`NeonPortfolioContentValidator`、`TileGenerator`、`TilemapFiller`
-- Legacy 原型含调试热键和 GUI
-
----
-
-## 编程规范总结
-
-- 命名空间：`Neon.Framework.*`
-- 组件化：`[RequireComponent]` 声明依赖
-- 事件驱动：C# `event Action` 解耦
-- 状态机：泛型 `RuntimeStateMachine<TContext>` + `IRuntimeState<T>` 接口
-- 条件编译：`NEON_LEGACY_PROTOTYPE` 隔离新旧代码
-- Profiler：`ProfilerMarker` 标注关键路径
-- ScriptableObject 集中配置数据
+本项目笔记不重复百科式 API 罗列，而是解释这些技术如何在同一条游戏链路中组合、在哪里容易出错、怎样证明它真的工作。
