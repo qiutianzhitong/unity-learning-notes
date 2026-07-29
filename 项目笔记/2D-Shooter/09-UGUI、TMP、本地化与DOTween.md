@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-module
 module: ui-localization-tween
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -21,6 +21,8 @@ ArenaHudPresenter 只把运行状态映射到控件，并把按钮点击转成 A
 
 HUD 显示玩家/首领生命、波次、分数/连击、计时、弹药和流程状态。ArenaRunController 每 0.1 秒刷新计时与弹药，生命条则订阅 HealthComponent.Changed，只在数据改变时更新。
 
+当前玩家血条为红色、Boss 血条为品红色。`ArenaHudPresenter.Awake()` 把两者设置为不可交互、无导航、无 TargetGraphic，并隐藏 Handle；Loading 进度条采用同一只读规则。状态条因此不会抢焦点，也不会显示误导性的白色拖拽手柄。
+
 强化、暂停、结算使用 CanvasGroup：
 
 - alpha 控制视觉；
@@ -32,7 +34,7 @@ UiPageStack 用 Stack<CanvasGroup> 处理菜单中的设置和教程：Push 隐�
 
 ## TextMeshPro 与中文字体
 
-正式 UI 使用 TMP_Text，SimHei SDF 资产位于 Assets/NeonPortfolio/Fonts。TMP 使用字体图集和 SDF 渲染，缩放和描边质量优于 Legacy Text。中文字符量大，需要检查图集填充模式、Fallback 和实际文案字符是否收录；字体资产变更目前在工作树中尚未提交。
+正式 UI 使用 TMP_Text，SimHei SDF 资产位于 Assets/NeonPortfolio/Fonts。TMP 使用字体图集和 SDF 渲染，缩放和描边质量优于 Legacy Text。`ad1a569` 已提交 `K`、`m` 字符与第二图集数据，但这不代表任意中文字符都已覆盖；仍需检查图集填充模式、Fallback 和实际文案字符。
 
 ## Unity Localization
 
@@ -70,6 +72,10 @@ ShowResult 先显示页面，再启动协程获取本地化标题/新纪录文�
 - MainMenuController 当前在 Slider.onValueChanged 的每次变化都保存 JSON；可即时应用音量，但更理想是在 PointerUp、关闭或 Apply 时持久化，减少磁盘写入。
 - ArenaHudPresenter.Bind 给按钮 AddListener，但目前没有对应 Unbind；场景对象只绑定一次时可用，若未来重复 Bind 要先移除监听。
 - 需实测 16:9、16:10、4:3 的锚点、遮罩、Slider Handle 和中文裁切。
-- EndingSequenceController 当前有未提交修改，发布笔记只引用其已确认职责，不把修改后视觉视为已验收。
+- EndingOverlay 当前默认 inactive；播放时显式启用，完成或 OnDisable 时停止协程并隐藏，避免回到场景后残留。此接线已提交，但本轮未重新走到结局演出。
+
+![[assets/neon-arena-runtime-2026-07-29.png]]
+
+> 2026-07-29 当前 Arena HUD（开发验证模式，973 × 545）。可证明红色玩家血条、五波/分数/计时/弹药控件进入运行态；不能据此证明多分辨率、Boss 血条、声音或完整胜负链。
 
 参见 [[03-InputSystem与玩家控制]]、[[11-渲染、Tilemap、Cinemachine与Timeline]]。

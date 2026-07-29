@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-module
 module: gameflow-session-result
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -10,7 +10,7 @@ tags:
 ---
 # GameFlow、RunSession 与结算
 
-> 状态：**[当前已接入]** 完整局内状态、统计快照、胜负结算与结局回放。返回 [[NeonLastStand架构]]。
+> 状态：**[当前已接入]** 局内状态、统计快照、胜负结算与结局回放；**[本轮阻断]** 波末强化筛选异常，完整局未通过。返回 [[NeonLastStand架构]]。
 
 ## ArenaRunController 的职责
 
@@ -35,6 +35,8 @@ stateDiagram-v2
 ~~~
 
 CurrentState 变化通过 StateChanged 发布。runEnded 防止同帧重复结算；OnPlayerDied 会停止生成协程再 FinishRun(false)。胜利先停止玩家战斗、清事件、ReturnAll，播放 EndingSequence，回调后 FinishRun(true)。
+
+为避免 Unity 生命周期函数顺序导致 HUD 拿到空生命引用，当前版本在 Awake 读取玩家的惰性 `Health` 属性，并在 `ResetForRun()` 后再次绑定。音频状态点也由 GameFlow 统一编排：进入战斗、Boss、强化/暂停确认、胜利和失败分别调用 AudioService，而不是散落在 UI 文本更新里。
 
 ## RunSession：可变的单局模型
 
@@ -81,6 +83,6 @@ ReplayEnding 使用 PortfolioLaunchContext.ReplayEnding 作为一次性跨场景
 
 ## 验证与边界
 
-2026-07-22 历史证据记录完整编辑器胜利链、Result、MainMenu 和 Ending Replay；RunSession/RunResult 的 EditMode 与跨帧 PlayMode 测试通过。**[待验证]** 独立 EXE 中完整胜利、失败、重开、五次场景往返和 10 分钟稳定性仍未完成。
+2026-07-29 本轮 EditMode 17/17、PlayMode 3/3，RunSession/RunResult 规则仍通过；但真实菜单入口在第一波结束进入 `CompleteRegularWave()` 时出现空引用，因此没有重新到达 Result。2026-07-22 的完整胜利链、MainMenu 与 Ending Replay 只能保留为历史证据。修复后需重跑编辑器闭环，再补独立 EXE 的胜利、失败、重开、五次场景往返和 10 分钟稳定性。
 
 参见 [[10-存档、音频与跨场景服务]]、[[13-测试、构建、Profiler与证据边界]]。

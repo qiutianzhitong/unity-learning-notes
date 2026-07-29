@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-module
 module: enemy-ai-boss
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -11,7 +11,7 @@ tags:
 ---
 # 敌人 AI、FSM 与 AEGIS Boss
 
-> 状态：**[当前已接入]** 四类普通敌人和多阶段 Boss；**[待验证]** 本轮未实时重跑。返回 [[NeonLastStand架构]]。
+> 状态：**[当前已接入]** 四类普通敌人和多阶段 Boss；**[本轮 MCP 证据]** Arena 已实时运行，但未走完 Boss 链。返回 [[NeonLastStand架构]]。
 
 ## 普通敌人的状态流
 
@@ -42,7 +42,7 @@ Update 管计时、转移和攻击决策，FixedUpdate 管 Rigidbody2D 位移。
 - **Charger**：在较远触发范围锁定方向，Telegraph 后按 ChargeSpeed 直线冲锋，再 Recover。
 - **Elite**：沿用追击/远程逻辑但一次发射中间弹和两枚 ±14° 散射弹；数值、尺寸与颜色由 EnemyDefinition 区分。
 
-攻击目标只依赖 Transform 和 IDamageable，阵营由 CombatTeamMember 过滤。DamagePlayerInRange 可能在冲锋阶段多帧调用，但玩家 HealthComponent 的无敌窗口阻止瞬间重复扣血。
+攻击目标只依赖 Transform 和 IDamageable，阵营由 CombatTeamMember 过滤。`e391190` 将近战触发与实际伤害统一为 `AttackRange + 0.08`，移除了旧伤害判定额外的 `+0.35`，避免“尚未进入预警范围却已经受伤”。DamagePlayerInRange 可能在冲锋阶段多帧调用，但玩家 HealthComponent 的无敌窗口阻止瞬间重复扣血；普通敌人死亡时还会触发 EnemyDeath 音效。
 
 ## 通用 FSM 与正式实现的区别
 
@@ -93,4 +93,4 @@ AegisBossController 实现 IPoolable，但当前正式 StartBossWave 使用 Inst
 - 回池未清 Defeated/SummonRequested，下一波回调重复。
 - 只改颜色不改轮廓、尺寸和行为，敌人角色仍不可辨识。
 
-**[有日期的历史证据]** 2026-07-22 报告记录 Boss 实际经过 Intro/Phase1/Transition/Phase2/Enrage/Dead。仍应补状态阈值、冲锋命中一次、回池状态重置和死亡只触发一次的自动化测试。
+**[本轮自动化证据]** 2026-07-29 的 `ChaserMeleeRange_CoversColliderContactWithoutReachingTooFar` 验证默认 0.85 范围下距离 0.90 可命中、0.95 不命中；这是纯边界测试，不是 Physics2D PlayMode 碰撞测试。**[历史运行证据]** 2026-07-22 报告记录 Boss 实际经过 Intro/Phase1/Transition/Phase2/Enrage/Dead；本轮没有重走 Boss 链，仍应补状态阈值、冲锋命中一次、回池重置和死亡只触发一次的自动化测试。

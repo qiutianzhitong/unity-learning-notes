@@ -1,6 +1,6 @@
 # ScriptableObject 基础
 
-> 数据容器，不用挂 GameObject，存到 .asset 文件里，运行时和编辑器都能读写
+> 用于共享配置和资源引用，不用挂 GameObject。`.asset` 是工程资产；运行时内存对象可以读写，但它不是 Player 存档文件。
 
 ## 一、是什么
 
@@ -42,7 +42,8 @@ public class ItemData : ScriptableObject
 | | MonoBehaviour | ScriptableObject |
 |---|---|---|
 | 挂在哪 | 必须在 GameObject 上 | 独立 .asset 文件 |
-| Awake/Start | 有 | 没有（但可手动 Init） |
+| Awake / OnEnable | 有 | 有 |
+| Start | 有 | 没有 |
 | Update | 有 | 没有 |
 | OnEnable/OnDisable | 有 | 有 |
 | 生命周期 | 完整 | 极简 |
@@ -134,14 +135,14 @@ vs 如果把属性写死每个 prefab：100 个 Enemy 各存一份字符串 `"Sw
 
 ## 五、运行时修改的坑
 
-**ScriptableObject 在编辑器运行期间的修改会被持久化！**
+**不要把项目中的 ScriptableObject 配置资产当作运行时状态。**
 
 ```csharp
-// ❌ 危险：跑一下把配置改了
-weaponData.damage = 999;  // 这个值会被写入 .asset 文件
+// ❌ 共享引用：所有使用者都会看到变化
+weaponData.damage = 999;
 ```
 
-解决方案：运行时用 Instantiate 克隆一份副本：
+在 Editor Play Mode 中，修改所引用的资产对象可能把工程资产标脏并留下改动；在 Player 中，打包内的 `.asset` 不是可写存档，变化通常只存在于本次运行内存。两种环境都不应把 Ammo、CurrentHP、Score 等运行状态写回共享配置。解决方案是使用普通 C# 运行时模型，或确有需要时 Instantiate 一份内存副本：
 
 ```csharp
 WeaponData runtimeCopy = Instantiate(originalWeaponData);
@@ -165,7 +166,7 @@ PlayerStats stats = ScriptableObject.CreateInstance<PlayerStats>();
 stats.maxHP = 100;
 ```
 
-> 注意：这样创建的实例，字段默认值**不受脚本里赋的值影响**（与 new 普通 class 不同），全是 C# 默认值（int=0, float=0f, 引用=null）。
+> `CreateInstance<T>()` 会创建 UnityEngine.Object，并触发 ScriptableObject 的 `Awake` / `OnEnable` 消息。不要假设字段必定全为零：C# 字段初始化器仍可能提供初值；序列化资产则以资产中的值为准。对关键默认值写测试或显式初始化。
 
 **用途**：运行时临时数据、不需要存盘的数据包装。
 
@@ -189,11 +190,11 @@ File.WriteAllText(path, json);
 |---|---|---|
 | 编辑器可视化 | Inspector 直接编辑 | 要写编辑器工具 |
 | 引用 Unity 资源 | Sprite/AudioClip/GameObject 直接拖 | 要靠路径字符串加载 |
-| 热更新 | 不支持 | 支持 |
+| 运行时更新 | 需配合 AssetBundle/Addressables 等内容管线 | 可从外部文件或服务重新读取 |
 | 引用共享 | 自动 | 手动 |
-| 性能 | 快（C++ 序列化） | 慢（字符串解析） |
+| 读取成本 | 资产加载后直接访问字段 | 加载时需要文本解析与校验 |
 
-> **选择标准**：不需要热更的配置 → ScriptableObject。需要热更的配置 → JSON 或 AssetBundle。
+> **选择标准**：需要 Inspector 编辑和 Unity 资源引用的静态配置优先 ScriptableObject；需要用户存档或服务端下发的纯数据优先 JSON。是否支持热更新取决于完整的分发、版本和加载方案，不由文件格式单独决定。
 
 ## 八、代码查找 ScriptableObject
 
@@ -222,3 +223,5 @@ ItemData data = await Addressables.LoadAssetAsync<ItemData>("SwordData").Task;
 
 - [[接口与抽象类]] — ScriptableObject 配合接口实现多类型物品
 - [[Singleton单例模式与Git]] — SO 做事件通道，替代 Singleton 部分职责
+- [[项目笔记/2D-Shooter/08-ScriptableObject数据驱动|Neon Last Stand：ScriptableObject 数据驱动]] — 配置资产与运行时状态分离
+- [Unity 2022.3：ScriptableObject API](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/ScriptableObject.html)

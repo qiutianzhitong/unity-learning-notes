@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-module
 module: bootstrap-scenes
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -10,7 +10,7 @@ tags:
 ---
 # Bootstrap 与场景加载
 
-> 状态：**[当前已接入]** 四场景 Build Settings；**[有日期的历史证据]** 2026-07-22 完整编辑器链路。返回 [[NeonLastStand架构]]。
+> 状态：**[当前已接入]** 四场景 Build Settings；**[本轮 MCP 证据]** 2026-07-29 从主菜单按钮经过 Loading 进入 Arena01。返回 [[NeonLastStand架构]]。
 
 ## 解决什么问题
 
@@ -63,6 +63,8 @@ LoadScene 返回 bool：加载中、空目标、目标等于 Loading、目标或
 
 Start 会等待全局服务出现后绑定；OnDisable 解绑。它只把进度写入 Slider 和 TMP 百分比，不调用切场景。这是 Presenter 边界：观察状态，不拥有加载规则。
 
+`e391190` 还把 Loading Slider 统一配置为只读状态条：关闭交互与导航、清空 TargetGraphic、隐藏并移除 Handle。进度条因此不会被键盘焦点或鼠标误拖动，也不会出现与血条相同的白色 Handle。
+
 ## 常见错误
 
 - 在按钮上保留同步 LoadScene 旁路，导致进度页被跳过。
@@ -73,9 +75,10 @@ Start 会等待全局服务出现后绑定；OnDisable 解绑。它只把进度�
 
 ## 验证与边界
 
-- 当前 YAML Build Settings 已确认四个场景启用。
+- 2026-07-29 MCP 读取 Build Settings：Bootstrap、MainMenu、Loading、Arena01 均启用，索引为 0～3。
+- 同日从 MainMenu Play Mode 调用“开始任务”按钮事件，活动场景最终变为 Arena01，证明正式菜单与 Loading 管线能够抵达战斗场景。
 - 2026-07-22 报告记录 MainMenu → Loading → Arena → Result → MainMenu 的编辑器实测。
-- **[待验证]** 本轮 Unity MCP 离线，未重新实时跑场景。
+- 本轮没有重新完成 Result → MainMenu；Arena 内的波末空引用属于后续 GameFlow 阻断，不能用“已到达 Arena”替代完整场景闭环。
 - 发布前仍需独立 EXE 中完成胜利/失败、快速连点和菜单往返五次，检查常驻服务始终唯一。
 
-参见 [[10-存档、音频与跨场景服务]]、[[07-GameFlow、RunSession与结算]]。
+参见 [[10-存档、音频与跨场景服务]]、[[07-GameFlow、RunSession与结算]]、[[系统性笔记/Unity/核心系统/场景切换|场景切换基础]]。

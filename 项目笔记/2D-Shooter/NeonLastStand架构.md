@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-index
 module: overview
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -16,9 +16,21 @@ tags:
 
 - **[当前已接入]** 正式运行主线为 Bootstrap → MainMenu → Loading → Arena01，不再以单脚本灰盒作为作品集入口。
 - **[当前已接入]** 新 Input System、双武器、四类普通敌人、五波、AEGIS 多阶段 Boss、三选一强化、UGUI/TMP、本地化、对象池、V2 存档、AudioMixer、URP 2D、Cinemachine、Timeline 和编辑器工具均存在实际资产与接线。
-- **[有日期的历史证据]** 2026-07-22 报告：编辑器完整胜利链；EditMode 14/14、PlayMode 3/3；内容校验 17 项 0 errors/0 warnings；Windows x64 构建与启动冒烟成功。
-- **[待验证]** 本轮 Unity MCP 离线，因此没有重新实时进入 Play Mode。独立 EXE 的完整胜利/失败、三种分辨率、键鼠/手柄和 10 分钟压力仍未形成最终证据。
+- **[本轮 MCP 证据]** 2026-07-29 使用 Unity 2022.3.62f3c1 从 `MainMenu` 的“开始任务”按钮进入 `Loading → Arena01`；Build Settings 中四个正式场景均启用，EditMode 为 **17 total / 17 passed / 0 failed / 0 skipped**，PlayMode 为 **3 / 3 / 0 / 0**。
+- **[本轮阻断]** 同一次真实入口运行在 Arena 中出现多条 `The referenced script (Unknown) ... is missing`，并在 `ArenaRunController.CompleteRegularWave()`（第 261 行）出现 `NullReferenceException`。静态 Scene Validate 同时报告 Arena01 为 0 missing scripts / 0 broken prefabs，因此还需要继续定位运行时实例、池化 Prefab 或数据引用，不能把测试全绿等同于完整单局通过。
+- **[有日期的历史证据]** 2026-07-22 报告记录过编辑器完整胜利链、内容校验 17 项 0 errors/0 warnings，以及 Windows x64 构建与启动冒烟；这些仍是历史证据，不覆盖 2026-07-29 的新运行异常。
+- **[待验证]** 独立 EXE 的完整胜利/失败、三种分辨率、键鼠/手柄、音频听感和 10 分钟压力仍未形成最终证据。
 - **[Legacy]** NeonLastStandVerticalSlice 及旧 Core/UI 仍保留作历史基线，由 NEON_LEGACY_PROTOTYPE 隔离，不是当前主线。
+
+## 2026-07-29 实机画面
+
+![[assets/neon-main-menu-2026-07-29.png]]
+
+> 主菜单。2026-07-29，Unity 2022.3.62f3c1，Editor Play Mode，973 × 545。证明当前中文本地化、主菜单页面和正式美术背景已进入运行态。
+
+![[assets/neon-arena-runtime-2026-07-29.png]]
+
+> Arena01 开发验证画面。2026-07-29，Unity 2022.3.62f3c1，Editor Play Mode，973 × 545。画面可见五波 HUD、红色玩家血条、弹药、敌人与开发工具；`DEV TOOLS` 仅用于验收，这张图不是发布版作品集主视觉。截图对应的同次运行存在上述 Console 阻断。
 
 ## 项目玩法闭环
 
@@ -92,15 +104,15 @@ flowchart TB
 | Rigidbody2D 玩家与双武器 | [当前已接入] | PortfolioPlayerController、WeaponRuntime |
 | 伤害/阵营/投射物 | [当前已接入] | HealthComponent、DamageInfo、PortfolioProjectile |
 | 普通敌人与 Boss 状态 | [当前已接入] | PortfolioEnemyActor、AegisBossController |
-| 五波与强化 | [当前已接入] | PortfolioWaveSequence、WeightedUpgradeSelector |
+| 五波与强化 | [当前已接入；本轮波末异常] | PortfolioWaveSequence、WeightedUpgradeSelector |
 | 对象池 | [当前已接入] | PoolService、IPoolable |
-| 单局状态与结算 | [当前已接入] | ArenaRunController、RunSession、RunResult |
+| 单局状态与结算 | [当前已接入；完整闭环待修复复测] | ArenaRunController、RunSession、RunResult |
 | UGUI/TMP/Localization | [当前已接入] | ArenaHudPresenter、MainMenuController、LocalizedTmpText |
 | DOTween | [当前已接入] | NeonTweenFeedback |
 | V2 JSON 存档 | [当前已接入] | NeonSaveService |
-| AudioMixer 与音源池 | [当前已接入，需听感验收] | AudioService |
-| URP 2D/Tilemap/Cinemachine/Timeline | [当前已接入，需视觉复核] | Arena01、EndingSequenceController |
-| EditMode/PlayMode | [有日期的历史证据] | 14/14、3/3（2026-07-22） |
+| AudioMixer、音源池与程序化占位音 | [当前已接入，需人工听感验收] | AudioService |
+| URP 2D/Tilemap/Cinemachine/Timeline | [本轮已截图；完整演出仍待复测] | Arena01、EndingSequenceController |
+| EditMode/PlayMode | [本轮 MCP 证据] | 17/17、3/3（2026-07-29，均 0 failed / 0 skipped） |
 | Windows Player | [有启动冒烟证据] | Build/Windows（2026-07-22/23） |
 | 10 分钟压力与最终 Profiler | [待验证] | 尚无最终数据 |
 
@@ -124,7 +136,8 @@ flowchart TB
 
 ## 状态标签怎么读
 
-- **[当前已接入]**：2026-07-27 当前源码、场景或配置资产显示正式链路正在引用。
+- **[当前已接入]**：当前源码、场景或配置资产显示正式链路正在引用；它不自动代表完整运行验收通过。
+- **[本轮 MCP 证据]**：2026-07-29 由当前 Unity 实例重新执行并记录的场景、Console、截图或 Test Runner 结果。
 - **[有日期的历史证据]**：有报告、测试或运行记录，但本轮没有重新实时复核。
 - **[Legacy]**：旧原型或兼容路径，保留作历史对照，不代表正式主线。
 - **[待验证]**：代码/资产可能存在，但缺本轮或发布级运行证据。
@@ -133,13 +146,14 @@ flowchart TB
 
 ## 事实来源与时间线
 
-1. 当前源码、场景 YAML、SO/Prefab、Build Settings 和 Git 状态（检查于 2026-07-27）。
-2. PORTFOLIO_IMPLEMENTATION_REPORT：2026-07-22 正式链路、测试、内容校验和构建证据。
-3. PROJECT_BLUEPRINT / IMPLEMENTATION_PLAN_V2：目标、设计理由和验收门槛。
-4. FINAL_AUDIT / FRAMEWORK_HANDOFF / FRAMEWORK_VALIDATION：2026-07-20 的阶段事实与迁移过程。
-5. 根 README 仍描述旧灰盒阶段，用于理解历史，不能覆盖较新的源码和报告。
+1. 2026-07-29 Unity MCP：项目/Editor 状态、Build Settings、真实菜单入口、Arena 层级与截图、Console、Scene Validate、EditMode/PlayMode Test Runner。
+2. Git 提交 `152a8f6`：2026-07-22 正式 Framework、四场景、SO/Prefab、本地化、对象池、测试与编辑器工具的大规模接入。
+3. Git 提交 `ad1a569`、`e391190`：2026-07-29 的场景/字体/结局补充，以及血条、瞄准朝向、程序化音频和相关测试修复。
+4. PORTFOLIO_IMPLEMENTATION_REPORT：2026-07-22 正式链路、内容校验和 Windows 构建证据。
+5. PROJECT_BLUEPRINT / IMPLEMENTATION_PLAN_V2：目标、设计理由和验收门槛。
+6. FINAL_AUDIT / FRAMEWORK_HANDOFF / FRAMEWORK_VALIDATION：2026-07-20 的阶段事实与迁移过程。
 
-当前 shooter 工作树包含用户未提交的场景、Player.asset、字体、Builder、EndingSequence 等修改；这些修改未被本笔记任务改动，也不被表述为已发布版本。
+2026-07-29 核对结束后，shooter 的已跟踪工作树保持干净；仅有用户自己的 `.claude/` 未跟踪配置。本轮截图先临时写入 shooter，再复制到笔记仓并清理，没有把截图留进游戏提交。
 
 ## 与系统性知识笔记互链
 

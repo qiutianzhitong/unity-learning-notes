@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-module
 module: scriptableobject-data
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -27,7 +27,7 @@ flowchart TD
   BossDef["AEGIS BossDefinition"] --> Boss["AegisBossController"]
   WaveSeq["PortfolioWaveSequence"] --> EnemyDef
   UpgradeDef["6 个 UpgradeDefinition"] --> Session["RunSession 运行时倍率"]
-  AudioTable["AudioCueTable"] --> Audio["AudioService 使用的 Clip"]
+  AudioTable["AudioCueTable（可选资产，当前未创建）"] -.-> Audio["AudioService 优先配置 Clip，否则程序化 fallback"]
 ~~~
 
 资产位于 Assets/NeonPortfolio/Data。InputActionReference 也生成在该目录，Localization 相关资产由 Addressables/Localization 管理。
@@ -41,7 +41,7 @@ flowchart TD
 - BossDefinition：生命、阶段阈值、攻击间隔、过渡时间、弹幕/冲锋伤害、分数。
 - PortfolioWaveSequence：五波及每个敌人组的数量与间隔。
 - UpgradeDefinition：UpgradeId、文本、权重和六类倍率。
-- AudioCueTable：菜单/战斗/Boss 音乐和主要 SFX 引用。
+- AudioCueTable：菜单/战斗/Boss 音乐和主要 SFX 的可替换引用类型；当前仓库没有对应 `.asset`，AudioService 使用程序化 fallback。
 
 ## 静态配置与运行时状态不能混用
 
@@ -72,6 +72,8 @@ SO 资产是共享静态输入；Ammo、Current Health、冷却、局内倍率�
 
 ## 验证与扩展
 
-**[有日期的历史证据]** 2026-07-22 内容校验器检查 17 项正式资产，0 errors / 0 warnings。当前工作树的 Player.asset 有未提交调整，因此本笔记只说明字段职责，不把具体未提交值当作发布基线。新增敌人或武器时应先创建配置和 Prefab，再运行校验器，最后补针对行为的测试。
+`152a8f6` 初次生成的 Player.asset 脚本 GUID 指向了错误类型，`ad1a569` 已提交修正为 PlayerDefinition；因此“类型存在”仍需和 `.asset` 的实际脚本引用交叉验证。**[有日期的历史证据]** 2026-07-22 内容校验器检查 17 项正式资产，0 errors / 0 warnings；本轮没有重新执行内容校验器。新增敌人、武器或 AudioCueTable 时应先创建配置和 Prefab，再运行校验器，最后补针对行为的测试。
+
+参见 [[系统性笔记/Unity/开发工具体系/ScriptableObject基础|ScriptableObject 基础]]。
 
 参见 [[12-编辑器工具与程序集边界]]。

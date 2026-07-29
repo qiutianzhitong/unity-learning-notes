@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-module
 module: architecture-evolution
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -60,9 +60,10 @@ flowchart LR
 ## 当前事实与文档时间差
 
 - 2026-07-20 的 FINAL_AUDIT 正确描述了当时的“灰盒 + 未接线脚手架”。
-- 2026-07-22 的 PORTFOLIO_IMPLEMENTATION_REPORT 记录正式场景、配置资产、Boss、测试和 Windows 构建已经落地。
+- 2026-07-22 的提交 `152a8f6` 与 PORTFOLIO_IMPLEMENTATION_REPORT 记录正式场景、配置资产、Boss、测试和 Windows 构建落地。
+- 2026-07-29 的 `ad1a569` 修正玩家配置引用、字体/场景与结局 Overlay；`e391190` 把只读血条、AimPivot、近战范围和程序化音频接到当前主线。
+- 2026-07-29 本轮 MCP 已重新确认四场景 Build Settings、菜单到 Arena 的真实入口以及 17/17 EditMode、3/3 PlayMode；同次 Arena 运行仍出现缺失脚本信息与 `CompleteRegularWave` 空引用，说明“正式链路已接入”仍不等于“完整闭环无阻断”。
 - 根 README 仍保留旧口径，因此只能作为历史运行说明，不能覆盖当前源码、Build Settings 和 Portfolio 报告。
-- 2026-07-27 工作树含场景、字体、Player 配置和 EndingSequence 的未提交修改；本笔记不把这些修改冒充已提交发布版本。
 
 ## 常见误区与验证方式
 

@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-module
 module: input-player
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -37,12 +37,12 @@ AimInputMode 区分两种语义：
 - MouseScreenPosition：得到屏幕坐标，经 Camera.ScreenToWorldPoint 转世界方向。
 - GamepadDirection：摇杆本身就是方向向量，超过死区后归一化。
 
-PortfolioPlayerController 保存最后有效 aimDirection，避免鼠标与玩家重合或摇杆回中时产生零向量旋转。
+PortfolioPlayerController 保存最后有效 aimDirection，避免鼠标与玩家重合或摇杆回中时产生零向量旋转。`e391190` 后不再旋转物理根，而是旋转子节点 `AimPivot`；立绘与 Muzzle 同属 Pivot，并用 `artworkForwardDegrees=-35` 校正素材自身朝向。这样瞄准表现可以旋转，而 Rigidbody2D 根、Collider 与移动坐标系保持稳定。
 
 ## Update 与 FixedUpdate 分工
 
 - Update：读取已缓存输入、更新瞄准、推进 WeaponRuntime 计时、检查持续开火。
-- FixedUpdate：Vector2.ClampMagnitude 消除斜向加速，再用 Rigidbody2D.MovePosition 和 MoveRotation 驱动物理。
+- FixedUpdate：Vector2.ClampMagnitude 消除斜向加速，再用 Rigidbody2D.MovePosition 驱动物理；根对象保持冻结旋转。
 - 移速来自 PlayerDefinition，并乘 RunSession 的 MoveSpeedMultiplier。
 
 这遵循“输入采样跟随帧，物理运动跟随固定步长”。直接在 Update 修改 Transform 会绕过 Rigidbody2D 碰撞解算。
@@ -64,6 +64,8 @@ ArenaRunController 在暂停/强化时设置 timeScale=0，同时关闭 Gameplay
 
 PlayerMotor 是早期拆分脚手架，展示 Update 计算瞄准、FixedUpdate 移动的最小职责。正式 Prefab 主要使用 PortfolioPlayerController，它还协调武器、生命、强化和投射物。阅读时不要把两者误认为同时叠加移动。
 
+Player Prefab 的根缩放已从 0.9 调整为 1，CircleCollider2D 半径由 0.42 调整为 0.378；两者乘积相同，目的是在引入 AimPivot 时保持原世界碰撞尺寸，而不是扩大或缩小玩家判定。
+
 ## 常见错误与验证
 
 - 未在 OnDisable 解绑事件，重开场景后一次按键触发多次。
@@ -72,6 +74,6 @@ PlayerMotor 是早期拆分脚手架，展示 Update 计算瞄准、FixedUpdate 
 - 手柄方向被当作屏幕坐标，瞄准完全错误。
 - Camera.main 未就绪或 Aim 引用为空时要安全返回。
 
-2026-07-22 的 PlayMode 证据包含 MapToggles_EnableOnlyTheRequestedInputActions，PlayMode 总计 3/3。**[待验证]** 键鼠与手柄的完整独立 EXE 人工覆盖仍未完成。
+2026-07-29 本轮 MCP 的 PlayMode 结果为 **3 total / 3 passed / 0 failed / 0 skipped**，其中包含 Action Map 切换测试。AimPivot 与 Prefab 引用已由源码和序列化资产确认，但没有自动化四向瞄准测试；键鼠/手柄朝向、枪口位置与独立 EXE 人工覆盖仍待完成。
 
 参见 [[04-战斗、武器与伤害链路]]、[[09-UGUI、TMP、本地化与DOTween]]。

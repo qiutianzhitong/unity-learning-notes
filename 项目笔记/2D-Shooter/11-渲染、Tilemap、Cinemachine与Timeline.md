@@ -2,7 +2,7 @@
 project: Neon Last Stand
 type: project-module
 module: rendering-camera-timeline
-source_checked: 2026-07-27
+source_checked: 2026-07-29
 tags:
   - Unity
   - project/NeonLastStand
@@ -11,7 +11,7 @@ tags:
 ---
 # 渲染、Tilemap、Cinemachine 与 Timeline
 
-> 状态：**[当前已接入]** URP 2D 资产、地图碰撞、镜头和结局演出；**[待验证]** 本轮未做视觉实时复核。返回 [[NeonLastStand架构]]。
+> 状态：**[当前已接入]** URP 2D 资产、地图碰撞、镜头和结局演出；**[本轮 MCP 证据]** 已截图菜单与 Arena，完整尾声仍待复测。返回 [[NeonLastStand架构]]。
 
 ## URP 2D 渲染链
 
@@ -51,7 +51,7 @@ EndingSequenceController 不直接修改共享材质资产，而是用 MaterialP
 
 ## Timeline 与不受暂停影响的演出
 
-DawnProtocol.playable 由 PlayableDirector 播放。尾声协程用 Time.unscaledDeltaTime 推进覆盖层、警报灯恢复和溶解，因此即使此前曾暂停也不会卡住。Cinematic Action Map 只保留 Skip；Skip 会停止协程、把 Director 时间推到结尾、应用最终溶解并统一 Finish。
+DawnProtocol.playable 由 PlayableDirector 播放。尾声协程用 Time.unscaledDeltaTime 推进覆盖层、警报灯恢复和溶解，因此即使此前曾暂停也不会卡住。Cinematic Action Map 只保留 Skip；Skip 会停止协程、把 Director 时间推到结尾、应用最终溶解并统一 Finish。EndingOverlay 默认隐藏，播放时显式启用，完成、Skip 或 OnDisable 时停止协程并再次隐藏，避免场景重进后残留。
 
 ~~~mermaid
 sequenceDiagram
@@ -75,4 +75,4 @@ sequenceDiagram
 - CompositeCollider2D 配置不完整，TilemapCollider 仍产生大量碎片。
 - Bloom 掩盖敌我颜色和预警白闪。
 
-**[有日期的历史证据]** 2026-07-22 报告记录 AEGIS 尾声/跳过和结局回放完成。当前场景与 EndingSequence 有未提交改动，因此发布前需新 Play Mode 截图、三种比例和独立 EXE 演出复核。
+**[本轮视觉证据]** 2026-07-29 MCP 截图确认当前 MainMenu 与 Arena 的 URP 2D 运行画面；Arena 图偏暗且带开发工具，只适合作为验证图。**[历史证据]** 2026-07-22 报告记录 AEGIS 尾声/跳过和结局回放完成。本轮因波末异常未到达尾声，发布前仍需新 Boss/Timeline 截图、三种比例和独立 EXE 演出复核。

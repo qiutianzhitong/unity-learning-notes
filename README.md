@@ -2,7 +2,7 @@
 
 Unity + C# 系统性学习笔记，Obsidian 知识库。
 
-> 当前 Unity 截图与版本敏感结论以 **Unity 2022.3.62f3c1 LTS + Built-in Render Pipeline** 为基线，先读 [[版本与证据边界]]。
+> 系统性 Inspector 截图主要以 **Unity 2022.3.62f3c1 LTS + Built-in Render Pipeline** 为基线；[[项目笔记/2D-Shooter/NeonLastStand架构|Neon Last Stand]] 使用 **URP 14.0.12 + 2D Renderer**。先读 [[版本与证据边界]]。
 
 ## 结构
 
@@ -10,8 +10,8 @@ Unity + C# 系统性学习笔记，Obsidian 知识库。
 ├── 系统性笔记/
 │   ├── CSharp/        # C# 基础 + 进阶
 │   └── Unity/         # Unity 核心、物理、UI、渲染、工具
-├── 项目笔记/           # 项目踩坑记录
-├── 未整理内容/         # 碎片知识，待分类
+├── 项目笔记/
+│   └── 2D-Shooter/    # Neon Last Stand 架构、模块、截图与验证记录
 └── .obsidian/         # Obsidian 配置
 ```
 
@@ -27,3 +27,4 @@ Unity + C# 系统性学习笔记，Obsidian 知识库。
 - 概念关系优先用 Mermaid 图，具体 Inspector 操作使用本地截图。
 - 2D / 3D 物理、Built-in / URP / HDRP、Unity 内置 API / Package API 分开记录。
 - “编译通过”“Inspector 已配置”“Play Mode 已验证”是三种不同证据，不互相替代。
+- 运行截图写明日期、Unity/管线、运行环境、分辨率和证据边界；开发工具画面不当作发布版主视觉。
