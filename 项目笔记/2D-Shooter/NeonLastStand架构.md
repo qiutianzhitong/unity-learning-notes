@@ -160,7 +160,7 @@ flowchart TB
 - [[系统性笔记/Unity/核心系统/输入系统|输入系统基础]]
 - [[系统性笔记/Unity/核心系统/对象池|对象池基础]]
 - [[系统性笔记/Unity/核心系统/场景切换|场景切换基础]]
-- [[系统性笔记/Unity/开发工具体系/ScriptableObject基础|ScriptableObject 基础]]
+- [[系统性笔记/Unity/数据与资源/ScriptableObject基础|ScriptableObject 基础]]
 - [[系统性笔记/Unity/UI系统/UGUI基础|UGUI 基础]]
 - [[系统性笔记/Unity/物理系统/刚体与碰撞体|Rigidbody2D 与 Collider 基础]]
 

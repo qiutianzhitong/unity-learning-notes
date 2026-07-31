@@ -74,6 +74,6 @@ SO 资产是共享静态输入；Ammo、Current Health、冷却、局内倍率�
 
 `152a8f6` 初次生成的 Player.asset 脚本 GUID 指向了错误类型，`ad1a569` 已提交修正为 PlayerDefinition；因此“类型存在”仍需和 `.asset` 的实际脚本引用交叉验证。**[有日期的历史证据]** 2026-07-22 内容校验器检查 17 项正式资产，0 errors / 0 warnings；本轮没有重新执行内容校验器。新增敌人、武器或 AudioCueTable 时应先创建配置和 Prefab，再运行校验器，最后补针对行为的测试。
 
-参见 [[系统性笔记/Unity/开发工具体系/ScriptableObject基础|ScriptableObject 基础]]。
+参见 [[系统性笔记/Unity/数据与资源/ScriptableObject基础|ScriptableObject 基础]]。
 
 参见 [[12-编辑器工具与程序集边界]]。
