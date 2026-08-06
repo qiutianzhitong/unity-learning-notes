@@ -222,6 +222,6 @@ ItemData data = await Addressables.LoadAssetAsync<ItemData>("SwordData").Task;
 ## 相关笔记
 
 - [[接口与抽象类]] — ScriptableObject 配合接口实现多类型物品
-- [[Singleton单例模式与Git]] — SO 做事件通道，替代 Singleton 部分职责
+- [[Singleton单例模式]] — SO 做事件通道，替代 Singleton 部分职责
 - [[项目笔记/2D-Shooter/08-ScriptableObject数据驱动|Neon Last Stand：ScriptableObject 数据驱动]] — 配置资产与运行时状态分离
 - [Unity 2022.3：ScriptableObject API](https://docs.unity3d.com/2022.3/Documentation/ScriptReference/ScriptableObject.html)

@@ -23,7 +23,7 @@ Unity + C# 系统性学习笔记，Obsidian 知识库。
 | 物理系统 | 刚体与碰撞体、碰撞检测与射线 |
 | UI系统 | UGUI 基础/六大组件/进阶/实战 |
 | 渲染、音频与动画 | 光照、Camera、Animator、音频事件、Cinemachine/Timeline、Shader/URP、程序化网格 |
-| 数据与资源 | ScriptableObject、JSON、PlayerPrefs 存档、Addressables/AssetBundle |
+| 数据与资源 | ScriptableObject、JSON、PlayerPrefs 存档、Addressables/AssetBundle、接 SDK 与 API |
 | 开发工具体系 | Singleton/Git、Tilemap、DoTween、asmdef、UnityTest、Editor 工具 |
 | 性能优化 | Profiler、合批与 DrawCall、LOD 与遮挡剔除 |
 | 游戏AI与导航 | NavMesh 寻路、FSM 状态机 |
@@ -33,7 +33,7 @@ Unity + C# 系统性学习笔记，Obsidian 知识库。
 - C#：值类型/引用类型、委托/事件、泛型、LINQ、async/await、GC、反射、设计原则/模式、懒加载
 - Unity：生命周期、协程、Input System、物理/碰撞/射线、UGUI、光照/阴影、音频、Animator
 - 工具：Singleton、DoTween、Tilemap、对象池、场景切换、ScriptableObject、JSON 序列化、asmdef、测试、Editor 工具
-- 资源与数据：PlayerPrefs/存档、Addressables/AssetBundle、资源热更
+- 资源与数据：PlayerPrefs/存档、Addressables/AssetBundle、资源热更、接 SDK/API（UnityWebRequest）
 - 渲染：Shader/URP、Cinemachine/Timeline、程序化网格、后处理（Volume）
 - AI：NavMesh、FSM、多阶段 Boss 状态机
 - 性能：Profiler、GC Alloc、合批、LOD、遮挡剔除

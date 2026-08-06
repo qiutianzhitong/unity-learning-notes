@@ -169,6 +169,6 @@ void OnDestroy() => transform.DOKill();
 
 ## 相关笔记
 
-- [[Singleton单例模式与Git]] — GameManager 中调用 DoTween
+- [[Singleton单例模式]] — GameManager 中调用 DoTween
 - [[UGUI基础]] — CanvasGroup + DOFade 做 UI 过渡
 - [[生命周期]] — OnDestroy 里 DOKill()

@@ -1,15 +1,8 @@
-# Singleton 单例模式与 Git
+# Singleton 单例模式
 
-## Git 初始化
+> 全局唯一实例 + 任意位置直接访问。Unity 中大量"全局唯一管理者"的诉求
 
-- 本地 `git init` → Unity `.gitignore`（排除 Library/Temp/UserSettings 等大缓存目录）→ 首次 commit
-- Unity 序列化模式设为 Force Text（`m_SerializationMode: 2`），场景和 prefab 在 git 中可读
-- `git remote add origin` + `git branch -M main` + `git push -u origin main`
-- GitHub 建空仓库时不勾 README/.gitignore/License，以免和本地冲突
-
-## Singleton 单例模式
-
-### 为什么 Unity 需要 Singleton
+## 为什么 Unity 需要 Singleton
 
 Unity 中有大量"全局唯一管理者"的诉求：
 - GameManager（游戏状态、分数、关卡切换）
@@ -18,14 +11,14 @@ Unity 中有大量"全局唯一管理者"的诉求：
 
 如果每个需要用到的地方都 `FindObjectOfType<GameManager>()`，性能差且代码耦合。Singleton 保证**全局只有一个实例 + 任意位置直接访问**。
 
-### 两种实现方式
+## 两种实现方式
 
 | 方式 | 写法 | 适用场景 |
 |------|------|---------|
 | **普通 MonoBehaviour Singleton** | Instance = this（Awake 中赋值） | 场景内唯一，不跨场景 |
 | **跨场景 DontDestroyOnLoad** | Instance = this + DontDestroyOnLoad | GameManager/AudioManager 等需全局持久 |
 
-### 核心代码骨架
+## 核心代码骨架
 
 ```csharp
 public class GameManager : MonoBehaviour
@@ -45,13 +38,13 @@ public class GameManager : MonoBehaviour
 }
 ```
 
-### 关键细节
+## 关键细节
 
 1. **`Instance != null` 检查**：场景切回来又挂了一个新的 GameManager，旧的还在（DontDestroyOnLoad），新的必须销毁
 2. **`Destroy(gameObject)` vs `Destroy(this)`**：前者删整个 GameObject，后者只删脚本组件——必须删 GameObject
 3. **`Awake` 里做，不用 `Start`**：Awake 比 Start 更早调用，确保其他脚本在 Start 里访问 Instance 时已经就绪
 
-### `GameManager.Instance.AddScore(10)` 拆解
+## `GameManager.Instance.AddScore(10)` 拆解
 
 ```csharp
 public static GameManager Instance { get; private set; }
@@ -68,7 +61,7 @@ public int Score { get; private set; }
 
 `GameManager.Instance.AddScore(10)`：找到总管 → 让总管加分 → 总管记下来并打印。后续接 UGUI 时分数 UI 直接从 `GameManager.Instance.Score` 取值。
 
-### 面试常问
+## 面试常问
 
 - Q: Singleton 有什么缺点？
 - A: 全局访问导致模块间耦合强；不利于单元测试（难以 mock）；如果滥用，项目到处是"全局变量"。
@@ -79,5 +72,6 @@ public int Score { get; private set; }
 ## 相关笔记
 
 - [[生命周期]] — Awake 里实现 Singleton 的原因
+- [[场景切换]] — DontDestroyOnLoad 跨场景持久
 - [[UGUI基础]] — GameManager 的 Score 绑定到 UI
 - [[UGUI实战-开始菜单]] — SceneManager 场景切换

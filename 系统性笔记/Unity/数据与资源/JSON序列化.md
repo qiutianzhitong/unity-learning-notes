@@ -198,5 +198,6 @@ byte[] loaded = File.ReadAllBytes(path);
 ## 相关笔记
 
 - [[ScriptableObject基础]] — SO vs JSON 的选型
-- [[Singleton单例模式与Git]] — GameManager 里存档读档
+- [[Singleton单例模式]] — GameManager 里存档读档
 - [[场景切换]] — PlayerPrefs 传参给下一个场景
+- [[接SDK与API]] — HTTP 请求 body / 响应 JSON 实战

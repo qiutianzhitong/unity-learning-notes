@@ -61,6 +61,7 @@ flowchart TD
 2. [[02-Bootstrap与场景加载]]：理解程序如何启动并进入 Arena。
 3. [[07-GameFlow、RunSession与结算]]：看完整一局如何被编排。
 4. [[13-测试、构建、Profiler与证据边界]]：知道哪些结论有证据、哪些仍待验证。
+5. [[14-闭卷答辩题20道]]：合上电脑口述自测（含参考答案）。
 
 ### 学习核心玩法
 
@@ -133,6 +134,7 @@ flowchart TB
 | URP、光照、Bloom、Tilemap、镜头、Timeline、Shader | [[11-渲染、Tilemap、Cinemachine与Timeline]] |
 | Builder、Validator、Gizmo、asmdef | [[12-编辑器工具与程序集边界]] |
 | Tests、Build、Profiler、发布边界 | [[13-测试、构建、Profiler与证据边界]] |
+| 闭卷答辩 20 题（含答案） | [[14-闭卷答辩题20道]] |
 
 ## 状态标签怎么读
 

@@ -21,11 +21,11 @@ public class ProjectBootstrapper : MonoBehaviour { }
 
 Unity 默认所有脚本的执行顺序都是 0。给负数让脚本先跑，给正数让脚本后跑。
 
-| 场景 | 推荐值 | 原因 |
-|------|--------|------|
+| 场景                    | 推荐值   | 原因                             |
+| --------------------- | ----- | ------------------------------ |
 | 跨场景全局服务（Bootstrapper） | -1000 | 它必须先 Awake，其他对象才能在 Start 里安全引用 |
-| 输入管理器 | -100 | 必须在角色移动前读完输入 |
-| 相机跟随 | 100 | 必须在角色移动后执行 |
+| 输入管理器                 | -100  | 必须在角色移动前读完输入                   |
+| 相机跟随                  | 100   | 必须在角色移动后执行                     |
 
 等价于去 `Edit → Project Settings → Script Execution Order` 手动加减，但写在代码里更可追溯、不会被人误改。
 
@@ -187,3 +187,5 @@ public class ProjectBootstrapper : MonoBehaviour
 - [[生命周期]] — 执行顺序与 RuntimeInitializeOnLoadMethod 详解
 - [[ScriptableObject基础]] — CreateAssetMenu 实战
 - [[项目笔记/2D-Shooter/02-Bootstrap与场景加载|Bootstrap 与场景加载]] — 项目实战
+- [[反射]] — Attribute 靠反射读取；Invoke 动态调用
+- [[接SDK与API]] — SDK 启动 Init 常用 RuntimeInitializeOnLoadMethod
