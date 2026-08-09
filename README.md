@@ -1,6 +1,6 @@
 # unity-learning-notes
 
-Unity + C# 系统性学习笔记，Obsidian 知识库。
+Unity + C# 系统性学习笔记，Obsidian 知识库。附 C++/Java 面试对照速查。
 
 > 系统性 Inspector 截图主要以 **Unity 2022.3.62f3c1 LTS + Built-in Render Pipeline** 为基线；[[项目笔记/2D-Shooter/NeonLastStand架构|Neon Last Stand]] 使用 **URP 14.0.12 + 2D Renderer**。先读 [[版本与证据边界]]。
 
@@ -9,6 +9,8 @@ Unity + C# 系统性学习笔记，Obsidian 知识库。
 ```
 ├── 系统性笔记/
 │   ├── CSharp/             # C# 基础 + 进阶
+│   ├── Cpp/                # C++ 面试对照（大厂 Unity 向）
+│   ├── Java/               # Java 对照（后端沟通 / 八股）
 │   └── Unity/              # 核心、物理、UI、渲染音频动画、资源、AI、性能、工具
 ├── 项目笔记/
 │   └── 2D-Shooter/    # Neon Last Stand 架构、模块、截图与验证记录
@@ -31,6 +33,8 @@ Unity + C# 系统性学习笔记，Obsidian 知识库。
 ## 主题覆盖
 
 - C#：值类型/引用类型、委托/事件、泛型、LINQ、async/await、GC、反射、设计原则/模式、懒加载
+- C++（对照速查）：内存/指针、RAII/智能指针、虚函数、STL、Unity 向面试速答
+- Java（对照速查）：equals/集合/异常 IO/并发、后端 REST 词汇
 - Unity：生命周期、协程、Input System、物理/碰撞/射线、UGUI、光照/阴影、音频、Animator
 - 工具：Singleton、DoTween、Tilemap、对象池、场景切换、ScriptableObject、JSON 序列化、asmdef、测试、Editor 工具
 - 资源与数据：PlayerPrefs/存档、Addressables/AssetBundle、资源热更、接 SDK/API（UnityWebRequest）
